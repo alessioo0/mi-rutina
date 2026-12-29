@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Rutina Semanal</title>
+  <!-- Favicon SVG monocromático con icono de calendario -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111111'/%3E%3Crect x='14' y='18' width='36' height='32' rx='5' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M14 27h36M23 13v9M41 13v9' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='36' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='36' r='2.5' fill='%23ffffff'/%3E%3Ccircle cx='40' cy='36' r='2.5' fill='%23ffffff'/%3E%3C/svg%3E"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <style>
+    /* Fuente nativa del sistema y fluidez táctil global */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: 0px;
+      word-spacing: 0px;
+    }
+
+    /* Botones fluidos con respuesta inmediata */
+    button, [role="button"] {
+      transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+    }
+
+    button:active, [role="button"]:active {
+      transform: scale(0.96);
+    }
+
+    /* Corrección del cursor en Safari/iPadOS: sin transform/filter/backdrop-filter en inputs ni modales */
+    .safari-input {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      letter-spacing: 0px;
+      word-spacing: 0px;
+      padding: 10px 14px;
+      outline: none;
+      box-shadow: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .safari-input:focus {
+      outline: none;
+      box-shadow: none;
+      border-color: #111111;
+    }
+
+    .dark .safari-input:focus {
+      border-color: #f5f5f5;
+    }
+
+    /* Ocultar scrollbar horizontal en pestañas de días */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8f8f8] text-[#111111] dark:bg-[#0a0a0a] dark:text-[#f5f5f5] transition-colors duration-200">
+  <!-- Pantalla inicial obligatoria: Crear cuenta / Iniciar sesión -->
+  <main id="authScreen" class="min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-md rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-6 sm:p-7 space-y-5">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+            <path stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4"></path>
+            <circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-[#111111] dark:text-[#f5f5f5]">Mi Rutina Semanal</h1>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Acceso local con cuentas aisladas</p>
+        </div>
+      </div>
+
+      <!-- Selector de pestaña Acceso -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-neutral-100 dark:bg-[#0d0d0d] border border-[#e5e5e5] dark:border-[#262626]">
+        <button
+          id="tabLoginBtn"
+          type="button"
+          class="py-2 rounded-lg text-xs font-bold bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] cursor-pointer"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          id="tabRegisterBtn"
+          type="button"
+          class="py-2 rounded-lg text-xs font-bold text-neutral-600 dark:text-neutral-400 cursor-pointer"
+        >
+          Crear cuenta
+        </button>
+      </div>
+
+      <!-- Formulario Iniciar sesión -->
+      <form id="loginForm" class="space-y-3.5" novalidate>
+        <div class="space-y-1.5">
+          <label for="loginIdentifier" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Nombre, usuario o correo
+          </label>
+          <input
+            id="loginIdentifier"
+            type="text"
+            autocomplete="username"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Contraseña
+          </label>
+          <input
+            id="loginPassword"
+            type="password"
+            autocomplete="current-password"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+        <p id="loginError" class="hidden text-xs font-semibold text-[#111111] dark:text-[#f5f5f5]"></p>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-bold hover:opacity-90 cursor-pointer"
+        >
+          Entrar
+        </button>
+      </form>
+
+      <!-- Formulario Crear cuenta -->
+      <form id="registerForm" class="space-y-3.5 hidden" novalidate>
+        <div class="flex items-center gap-3.5">
+          <div id="registerAvatarPreview" class="w-14 h-14 rounded-full border border-[#d4d4d4] dark:border-[#333333] bg-neutral-100 dark:bg-[#0d0d0d] flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-neutral-500">
+            Foto
+          </div>
+          <div class="flex-1 space-y-1">
+            <label for="registerAvatarInput" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#262626] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              Elegir foto (opcional)
+            </label>
+            <input id="registerAvatarInput" type="file" accept="image/*" class="hidden" />
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Se guarda en tu perfil local</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2 space-y-1.5">
+            <label for="registerName" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+              Nombre único *
+            </label>
+            <input
+              id="registerName"
+              type="text"
+              required
+              class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="registerAge" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+              Edad *
+            </label>
+            <input
+              id="registerAge"
+              type="number"
+              min="1"
+              max="120"
+              required
+              class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="registerIdentifier" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Usuario o correo *
+          </label>
+          <input
+            id="registerIdentifier"
+            type="text"
+            autocomplete="username"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="registerPassword" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Contraseña *
+          </label>
+          <input
+            id="registerPassword"
+            type="password"
+            autocomplete="new-password"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+
+        <p id="registerError" class="hidden text-xs font-semibold text-[#111111] dark:text-[#f5f5f5]"></p>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-bold hover:opacity-90 cursor-pointer"
+        >
+          Crear cuenta
+        </button>
+      </form>
+
+      <!-- Cuentas guardadas en este dispositivo -->
+      <div id="savedAccountsBox" class="hidden pt-2 border-t border-[#e5e5e5] dark:border-[#262626] space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          Cuentas en este dispositivo
+        </p>
+        <div id="savedAccountsList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Aplicación principal (visible solo con sesión activa) -->
+  <div id="appShell" class="hidden max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-9 space-y-6">
+    <!-- Encabezado monocromático -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Icono de calendario en blanco y negro -->
+        <div class="w-11 h-11 rounded-2xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] flex items-center justify-center shrink-0 border border-[#111111] dark:border-[#f5f5f5]">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+            <path stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4"></path>
+            <circle cx="8.5" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="12" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+            <circle cx="15.5" cy="14.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111111] dark:text-[#f5f5f5] leading-tight truncate">
+            Mi Rutina Semanal
+          </h1>
+          <p id="weeklySummary" class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 truncate">
+            Organiza tus días paso a paso
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <!-- Perfil activo -->
+        <button
+          id="openProfileBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] text-[#111111] dark:text-[#f5f5f5] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          title="Editar perfil"
+        >
+          <span id="headerAvatar" class="w-6 h-6 rounded-full bg-neutral-200 dark:bg-neutral-800 flex items-center justify-center overflow-hidden text-[10px] font-bold shrink-0"></span>
+          <span id="headerUserLabel" class="max-w-[110px] truncate"></span>
+        </button>
+
+        <button
+          id="logoutBtn"
+          type="button"
+          class="px-3 py-2 rounded-xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] text-[#111111] dark:text-[#f5f5f5] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          title="Cerrar sesión o cambiar de cuenta"
+        >
+          Salir
+        </button>
+
+        <button
+          id="themeToggle"
+          type="button"
+          class="w-10 h-10 rounded-xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] text-[#111111] dark:text-[#f5f5f5] flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          aria-label="Cambiar tema"
+          title="Cambiar tema claro/oscuro"
+        >
+          <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+        </button>
+
+        <button
+          id="openAddModalBtn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-semibold hover:opacity-90 cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"></path>
+          </svg>
+          <span>Añadir</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pestañas de días de la semana -->
+    <nav id="daysNav" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Días de la semana"></nav>
+
+    <!-- Tarjeta principal del día -->
+    <section class="rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-4 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="currentDayTitle" class="text-lg sm:text-xl font-bold text-[#111111] dark:text-[#f5f5f5]">Lunes</h2>
+            <span id="todayBadge" class="hidden text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111]">
+              Hoy
+            </span>
+          </div>
+          <p id="currentDayStats" class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
+            0 actividades
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <button
+            id="resetCompletedBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Reiniciar marcas
+          </button>
+          <button
+            id="clearDayBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            Limpiar día
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de progreso diaria -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+          <span>Progreso del día</span>
+          <span id="progressPercent" class="font-bold text-[#111111] dark:text-[#f5f5f5]">0%</span>
+        </div>
+        <div class="w-full h-2 bg-neutral-200 dark:bg-neutral-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-[#111111] dark:bg-[#f5f5f5] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Lista de actividades -->
+      <div id="activitiesList" class="space-y-3"></div>
+    </section>
+
+    <!-- Módulo de Días cumplidos (hasta finales de 2027) -->
+    <section class="rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-[#111111] dark:text-[#f5f5f5]">Días cumplidos</h2>
+          <p id="completedWeekRange" class="text-xs text-neutral-500 dark:text-neutral-400"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="prevWeekBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-35 cursor-pointer"
+          >
+            Anterior
+          </button>
+          <button
+            id="nextWeekBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 disabled:opacity-35 cursor-pointer"
+          >
+            Siguiente
+          </button>
+        </div>
+      </div>
+
+      <div id="completedDaysGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5"></div>
+    </section>
+  </div>
+
+  <!-- Modal Editar perfil -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#111111] dark:text-[#f5f5f5]">Editar perfil</h3>
+        <button
+          id="closeProfileBtn"
+          type="button"
+          class="w-9 h-9 rounded-xl border border-[#e5e5e5] dark:border-[#262626] flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          aria-label="Cerrar perfil"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="profileForm" class="space-y-4" novalidate>
+        <div class="flex items-center gap-3.5">
+          <div id="profileAvatarPreview" class="w-16 h-16 rounded-full border border-[#d4d4d4] dark:border-[#333333] bg-neutral-100 dark:bg-[#0d0d0d] flex items-center justify-center overflow-hidden shrink-0 text-xs font-bold text-neutral-500"></div>
+          <div class="space-y-1.5">
+            <label for="profileAvatarInput" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#262626] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              Cambiar foto
+            </label>
+            <input id="profileAvatarInput" type="file" accept="image/*" class="hidden" />
+            <button id="removeProfileAvatarBtn" type="button" class="block text-[11px] font-semibold text-neutral-500 hover:underline cursor-pointer">
+              Quitar foto
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="profileNameInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Nombre único *
+          </label>
+          <input
+            id="profileNameInput"
+            type="text"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="profileAgeInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Edad *
+          </label>
+          <input
+            id="profileAgeInput"
+            type="number"
+            min="1"
+            max="120"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+        </div>
+
+        <p id="profileError" class="hidden text-xs font-semibold text-[#111111] dark:text-[#f5f5f5]"></p>
+
+        <div class="flex justify-end gap-2 pt-1">
+          <button
+            id="cancelProfileBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-semibold hover:opacity-90 cursor-pointer"
+          >
+            Guardar perfil
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal crear/editar actividad -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 sm:p-6 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-lg font-bold text-[#111111] dark:text-[#f5f5f5]">Nueva actividad</h3>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="w-9 h-9 rounded-xl border border-[#e5e5e5] dark:border-[#262626] flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          aria-label="Cerrar modal"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="activityForm" class="space-y-4" novalidate>
+        <input type="hidden" id="activityIdInput" />
+
+        <!-- Título sin placeholder -->
+        <div class="space-y-1.5">
+          <label for="titleInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Título *
+          </label>
+          <input
+            id="titleInput"
+            type="text"
+            required
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+          />
+          <p id="titleError" class="hidden text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+            Escribe un título para la actividad.
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="descInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Descripción (opcional)
+          </label>
+          <textarea
+            id="descInput"
+            rows="2"
+            class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5] resize-none"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="startTimeInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+              Hora de inicio *
+            </label>
+            <input
+              id="startTimeInput"
+              type="time"
+              value="09:00"
+              required
+              class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="endTimeInput" class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+              Hora de fin *
+            </label>
+            <input
+              id="endTimeInput"
+              type="time"
+              value="10:00"
+              required
+              class="safari-input w-full rounded-xl border border-[#d4d4d4] dark:border-[#333333] bg-[#fafafa] dark:bg-[#0d0d0d] text-[#111111] dark:text-[#f5f5f5]"
+            />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="durationPreview" class="font-semibold text-neutral-600 dark:text-neutral-300">Duración: 1h</span>
+          <span id="timeValidationMsg" class="hidden font-semibold text-[#111111] dark:text-[#f5f5f5]"></span>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">Color</span>
+            <span id="selectedColorLabel" class="text-xs font-medium text-neutral-500 dark:text-neutral-400"></span>
+          </div>
+          <div id="colorPalette" class="grid grid-cols-9 gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="block text-xs font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400">
+            Copiar / repetir en otros días
+          </span>
+          <div id="repeatDaysContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            id="cancelModalBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-semibold hover:opacity-90 cursor-pointer"
+          >
+            Guardar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+    <div class="w-full max-w-sm rounded-2xl border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-bold text-[#111111] dark:text-[#f5f5f5]">Confirmar acción</h3>
+      <p id="confirmModalText" class="text-sm text-neutral-600 dark:text-neutral-400"></p>
+      <div class="flex justify-end gap-2">
+        <button
+          id="cancelConfirmBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl border border-[#e5e5e5] dark:border-[#262626] text-sm font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+        >
+          Cancelar
+        </button>
+        <button
+          id="acceptConfirmBtn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-sm font-semibold hover:opacity-90 cursor-pointer"
+        >
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast discreto -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] text-xs font-semibold shadow-lg"
+  ></div>
+
+  <script>
+    // --- Constantes ---
+    const DAYS = [
+      { id: 'lunes', label: 'Lunes', short: 'Lun' },
+      { id: 'martes', label: 'Martes', short: 'Mar' },
+      { id: 'miercoles', label: 'Miércoles', short: 'Mié' },
+      { id: 'jueves', label: 'Jueves', short: 'Jue' },
+      { id: 'viernes', label: 'Viernes', short: 'Vie' },
+      { id: 'sabado', label: 'Sábado', short: 'Sáb' },
+      { id: 'domingo', label: 'Domingo', short: 'Dom' }
+    ];
+
+    const COLORS = [
+      { name: 'Rojo', value: '#ef4444' },
+      { name: 'Coral', value: '#f97316' },
+      { name: 'Naranja', value: '#ea580c' },
+      { name: 'Ámbar', value: '#f59e0b' },
+      { name: 'Amarillo', value: '#eab308' },
+      { name: 'Lima', value: '#84cc16' },
+      { name: 'Verde', value: '#22c55e' },
+      { name: 'Esmeralda', value: '#10b981' },
+      { name: 'Turquesa', value: '#14b8a6' },
+      { name: 'Cian', value: '#06b6d4' },
+      { name: 'Cielo', value: '#0ea5e9' },
+      { name: 'Azul', value: '#3b82f6' },
+      { name: 'Índigo', value: '#6366f1' },
+      { name: 'Violeta', value: '#8b5cf6' },
+      { name: 'Púrpura', value: '#a855f7' },
+      { name: 'Magenta', value: '#d946ef' },
+      { name: 'Rosa', value: '#ec4899' },
+      { name: 'Grafito', value: '#525252' }
+    ];
+
+    const ACCOUNTS_KEY = 'mirutina_v3_accounts';
+    const ACTIVE_ACCOUNT_KEY = 'mirutina_v3_active_account';
+    const BACKUP_KEY = 'mirutina_v3_backup';
+    const DRAFT_PREFIX = 'mirutina_v3_draft_';
+
+    const IDB_NAME = 'MiRutinaAccountsDB';
+    const IDB_STORE = 'accounts_state';
+    const IDB_RECORD_KEY = 'snapshot_v3';
+    const WINDOW_NAME_PREFIX = 'MIRUTINA_V3_STATE:';
+    const URL_HASH_PREFIX = '#rutina=';
+    const URL_HASH_MAX_LENGTH = 24000;
+
+    function createEmptyWeek() {
+      const w = {};
+      DAYS.forEach((d) => { w[d.id] = []; });
+      return w;
+    }
+
+    // Normalización estricta para unicidad de nombre de usuario
+    function normalizeUsername(value) {
+      return String(value || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function isUsernameTaken(candidateName, excludeAccountId = null) {
+      const normalized = normalizeUsername(candidateName);
+      if (!normalized) return false;
+      return Object.values(state.accounts).some((acc) => {
+        if (!acc) return false;
+        if (excludeAccountId && acc.id === excludeAccountId) return false;
+        return normalizeUsername(acc.name) === normalized;
+      });
+    }
+
+    // --- Persistencia multicapa silenciosa ---
+    const memoryFallback = {};
+    let idbInstance = null;
+
+    function safeGet(key) {
+      try {
+        const val = localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+    }
+
+    function safeSet(key, value) {
+      memoryFallback[key] = value;
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeRemove(key) {
+      delete memoryFallback[key];
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    function openIndexedDb() {
+      return new Promise((resolve) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!('indexedDB' in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (event) => {
+            const db = event.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => {
+            idbInstance = req.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function readIndexedDbSnapshot() {
+      const db = await openIndexedDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(IDB_RECORD_KEY);
+          req.onsuccess = () => resolve(req.result && req.result.payload ? req.result.payload : null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function writeIndexedDbSnapshot(payload) {
+      const db = await openIndexedDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({ id: IDB_RECORD_KEY, payload });
+      } catch (e) {}
+    }
+
+    function readWindowNameSnapshot() {
+      try {
+        if (typeof window.name !== 'string' || !window.name.startsWith(WINDOW_NAME_PREFIX)) return null;
+        return JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeWindowNameSnapshot(payload) {
+      try {
+        window.name = WINDOW_NAME_PREFIX + JSON.stringify(payload);
+      } catch (e) {}
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBase64Utf8(b64Url) {
+      const base64 = b64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function readUrlHashSnapshot() {
+      try {
+        const hash = window.location.hash || '';
+        if (!hash.startsWith(URL_HASH_PREFIX)) return null;
+        const encoded = hash.slice(URL_HASH_PREFIX.length);
+        if (!encoded || encoded.length > URL_HASH_MAX_LENGTH) return null;
+        return JSON.parse(decodeBase64Utf8(encoded));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeUrlHashSnapshot(payload) {
+      try {
+        const compactAccounts = {};
+        Object.keys(payload.accounts || {}).forEach((uid) => {
+          const acc = payload.accounts[uid];
+          compactAccounts[uid] = {
+            id: acc.id,
+            identifier: acc.identifier,
+            passwordHash: acc.passwordHash,
+            name: acc.name,
+            age: acc.age,
+            avatar: acc.avatar && acc.avatar.length < 1200 ? acc.avatar : '',
+            theme: acc.theme || 'light',
+            routines: acc.routines || createEmptyWeek(),
+            completedDays: acc.completedDays || {}
+          };
+        });
+        const encoded = encodeBase64Utf8(JSON.stringify({
+          v: 3,
+          t: payload.updatedAt,
+          a: payload.activeAccountId,
+          u: compactAccounts
+        }));
+        if (encoded.length > URL_HASH_MAX_LENGTH) return;
+        const nextHash = URL_HASH_PREFIX + encoded;
+        if (window.location.hash !== nextHash && 'replaceState' in history) {
+          history.replaceState(null, '', nextHash);
+        }
+      } catch (e) {}
+    }
+
+    // --- Hash de contraseña (WebCrypto SHA-256 + fallback) ---
+    async function hashPassword(password, salt) {
+      const input = `${salt}:${password}`;
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const data = new TextEncoder().encode(input);
+          const digest = await window.crypto.subtle.digest('SHA-256', data);
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h = 2166136261;
+      for (let i = 0; i < input.length; i++) {
+        h ^= input.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fnv_' + (h >>> 0).toString(16);
+    }
+
+    function generateId(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function normalizeRoutines(raw) {
+      const out = createEmptyWeek();
+      if (!raw || typeof raw !== 'object') return out;
+      DAYS.forEach((d) => {
+        if (Array.isArray(raw[d.id])) {
+          out[d.id] = raw[d.id].map((item) => ({
+            id: item && item.id ? String(item.id) : generateId('act'),
+            title: item && typeof item.title === 'string' ? item.title.trim() : '',
+            description: item && typeof item.description === 'string' ? item.description.trim() : '',
+            startTime: item && typeof item.startTime === 'string' ? item.startTime : '09:00',
+            endTime: item && typeof item.endTime === 'string' ? item.endTime : '10:00',
+            color: item && typeof item.color === 'string' ? item.color : COLORS[0].value,
+            completed: Boolean(item && item.completed)
+          }));
+        }
+      });
+      return out;
+    }
+
+    function normalizeAccountsMap(raw) {
+      const map = {};
+      if (!raw || typeof raw !== 'object') return map;
+      Object.keys(raw).forEach((id) => {
+        const a = raw[id];
+        if (!a || !a.identifier) return;
+        const accId = String(a.id || id);
+        map[accId] = {
+          id: accId,
+          identifier: String(a.identifier).trim().toLowerCase(),
+          salt: String(a.salt || 'mirutina'),
+          passwordHash: String(a.passwordHash || ''),
+          name: String(a.name || '').trim().replace(/\s+/g, ' '),
+          age: Number(a.age) || 18,
+          avatar: typeof a.avatar === 'string' ? a.avatar : '',
+          theme: a.theme === 'dark' ? 'dark' : 'light',
+          routines: normalizeRoutines(a.routines),
+          completedDays: a.completedDays && typeof a.completedDays === 'object' ? { ...a.completedDays } : {}
+        };
+      });
+      return map;
+    }
+
+    function loadInitialAccountsSnapshot() {
+      const candidates = [];
+      const backupRaw = safeGet(BACKUP_KEY);
+      if (backupRaw) {
+        try { candidates.push(JSON.parse(backupRaw)); } catch (e) {}
+      }
+      const winSnap = readWindowNameSnapshot();
+      if (winSnap) candidates.push(winSnap);
+      const hashSnap = readUrlHashSnapshot();
+      if (hashSnap) {
+        candidates.push({
+          updatedAt: hashSnap.t,
+          activeAccountId: hashSnap.a,
+          accounts: hashSnap.u
+        });
+      }
+      const localAccRaw = safeGet(ACCOUNTS_KEY);
+      if (localAccRaw) {
+        try {
+          candidates.push({
+            updatedAt: new Date(0).toISOString(),
+            activeAccountId: safeGet(ACTIVE_ACCOUNT_KEY) || null,
+            accounts: JSON.parse(localAccRaw)
+          });
+        } catch (e) {}
+      }
+
+      candidates.sort((a, b) => (Date.parse(b.updatedAt || 0) || 0) - (Date.parse(a.updatedAt || 0) || 0));
+
+      const mergedAccounts = {};
+      for (let i = candidates.length - 1; i >= 0; i--) {
+        const normalized = normalizeAccountsMap(candidates[i].accounts);
+        Object.assign(mergedAccounts, normalized);
+      }
+
+      const activeId = (candidates[0] && candidates[0].activeAccountId) || safeGet(ACTIVE_ACCOUNT_KEY) || null;
+      return {
+        accounts: mergedAccounts,
+        activeAccountId: activeId && mergedAccounts[activeId] ? activeId : null
+      };
+    }
+
+    const initialAccounts = loadInitialAccountsSnapshot();
+
+    // --- Fechas para Días cumplidos (hasta finales de 2027) ---
+    function getTodayDayId() {
+      const map = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+      return map[new Date().getDay()] || 'martes';
+    }
+
+    function formatIsoDate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(date) {
+      const d = String(date.getDate()).padStart(2, '0');
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const y = String(date.getFullYear()).slice(-2);
+      return `${d}/${m}/${y}`;
+    }
+
+    function getMondayOfWeek(date) {
+      const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    const TODAY_DATE = new Date();
+    const BASE_MONDAY = getMondayOfWeek(TODAY_DATE);
+    const END_OF_2027 = new Date(2027, 11, 31);
+    const MAX_WEEK_OFFSET = Math.max(0, Math.floor((END_OF_2027 - BASE_MONDAY) / (7 * 24 * 60 * 60 * 1000)));
+
+    // --- Estado global ---
+    const state = {
+      accounts: initialAccounts.accounts,
+      activeAccountId: initialAccounts.activeAccountId,
+      selectedDay: getTodayDayId(),
+      selectedColor: COLORS[0].value,
+      repeatDays: new Set(),
+      weekOffset: 0,
+      pendingConfirmAction: null,
+      uncheckArm: { id: null, timer: null },
+      registerAvatarData: '',
+      profileAvatarData: ''
+    };
+
+    function getActiveAccount() {
+      if (!state.activeAccountId) return null;
+      return state.accounts[state.activeAccountId] || null;
+    }
+
+    function buildSnapshotPayload() {
+      return {
+        version: 3,
+        updatedAt: new Date().toISOString(),
+        activeAccountId: state.activeAccountId,
+        accounts: state.accounts
+      };
+    }
+
+    function persistAllLayers() {
+      const payload = buildSnapshotPayload();
+      safeSet(ACCOUNTS_KEY, JSON.stringify(state.accounts));
+      if (state.activeAccountId) safeSet(ACTIVE_ACCOUNT_KEY, state.activeAccountId);
+      else safeRemove(ACTIVE_ACCOUNT_KEY);
+      safeSet(BACKUP_KEY, JSON.stringify(payload));
+      writeWindowNameSnapshot(payload);
+      writeUrlHashSnapshot(payload);
+      writeIndexedDbSnapshot(payload);
+    }
+
+    function persistAllSilent() {
+      persistAllLayers();
+      saveModalDraft();
+    }
+
+    // --- Elementos DOM ---
+    const authScreen = document.getElementById('authScreen');
+    const appShell = document.getElementById('appShell');
+    const tabLoginBtn = document.getElementById('tabLoginBtn');
+    const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const loginError = document.getElementById('loginError');
+    const registerError = document.getElementById('registerError');
+    const registerAvatarInput = document.getElementById('registerAvatarInput');
+    const registerAvatarPreview = document.getElementById('registerAvatarPreview');
+    const savedAccountsBox = document.getElementById('savedAccountsBox');
+    const savedAccountsList = document.getElementById('savedAccountsList');
+
+    const headerAvatar = document.getElementById('headerAvatar');
+    const headerUserLabel = document.getElementById('headerUserLabel');
+    const daysNav = document.getElementById('daysNav');
+    const activitiesList = document.getElementById('activitiesList');
+    const currentDayTitle = document.getElementById('currentDayTitle');
+    const todayBadge = document.getElementById('todayBadge');
+    const currentDayStats = document.getElementById('currentDayStats');
+    const weeklySummary = document.getElementById('weeklySummary');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+
+    const profileModal = document.getElementById('profileModal');
+    const profileForm = document.getElementById('profileForm');
+    const profileAvatarPreview = document.getElementById('profileAvatarPreview');
+    const profileAvatarInput = document.getElementById('profileAvatarInput');
+    const profileNameInput = document.getElementById('profileNameInput');
+    const profileAgeInput = document.getElementById('profileAgeInput');
+    const profileError = document.getElementById('profileError');
+
+    const activityModal = document.getElementById('activityModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const activityForm = document.getElementById('activityForm');
+    const activityIdInput = document.getElementById('activityIdInput');
+    const titleInput = document.getElementById('titleInput');
+    const titleError = document.getElementById('titleError');
+    const descInput = document.getElementById('descInput');
+    const startTimeInput = document.getElementById('startTimeInput');
+    const endTimeInput = document.getElementById('endTimeInput');
+    const durationPreview = document.getElementById('durationPreview');
+    const timeValidationMsg = document.getElementById('timeValidationMsg');
+    const colorPalette = document.getElementById('colorPalette');
+    const selectedColorLabel = document.getElementById('selectedColorLabel');
+    const repeatDaysContainer = document.getElementById('repeatDaysContainer');
+
+    const completedDaysGrid = document.getElementById('completedDaysGrid');
+    const completedWeekRange = document.getElementById('completedWeekRange');
+    const prevWeekBtn = document.getElementById('prevWeekBtn');
+    const nextWeekBtn = document.getElementById('nextWeekBtn');
+
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmModalTitle = document.getElementById('confirmModalTitle');
+    const confirmModalText = document.getElementById('confirmModalText');
+    const acceptConfirmBtn = document.getElementById('acceptConfirmBtn');
+
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'U';
+      return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
+    }
+
+    function renderAvatarInto(el, avatar, name) {
+      if (avatar) {
+        el.innerHTML = `<img src="${avatar}" alt="${escapeHtml(name || 'Perfil')}" class="w-full h-full object-cover" />`;
+      } else {
+        el.innerHTML = `<span>${escapeHtml(getInitials(name))}</span>`;
+      }
+    }
+
+    function readImageAsDataUrl(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          callback(canvas.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- Tema por cuenta ---
+    function updateThemeIcons() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
+      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
+    }
+
+    function applyThemeValue(theme) {
+      if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      updateThemeIcons();
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const isDark = document.documentElement.classList.toggle('dark');
+      acc.theme = isDark ? 'dark' : 'light';
+      updateThemeIcons();
+      persistAllLayers();
+    });
+
+    // --- Autenticación local ---
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      loginForm.classList.toggle('hidden', !isLogin);
+      registerForm.classList.toggle('hidden', isLogin);
+      tabLoginBtn.className = isLogin
+        ? 'py-2 rounded-lg text-xs font-bold bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] cursor-pointer'
+        : 'py-2 rounded-lg text-xs font-bold text-neutral-600 dark:text-neutral-400 cursor-pointer';
+      tabRegisterBtn.className = !isLogin
+        ? 'py-2 rounded-lg text-xs font-bold bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] cursor-pointer'
+        : 'py-2 rounded-lg text-xs font-bold text-neutral-600 dark:text-neutral-400 cursor-pointer';
+      loginError.classList.add('hidden');
+      registerError.classList.add('hidden');
+    }
+
+    tabLoginBtn.addEventListener('click', () => switchAuthTab('login'));
+    tabRegisterBtn.addEventListener('click', () => switchAuthTab('register'));
+
+    registerAvatarInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readImageAsDataUrl(file, (dataUrl) => {
+        state.registerAvatarData = dataUrl;
+        renderAvatarInto(registerAvatarPreview, dataUrl, document.getElementById('registerName').value || 'U');
+      });
+    });
+
+    function renderSavedAccountsChips() {
+      const list = Object.values(state.accounts);
+      if (list.length === 0) {
+        savedAccountsBox.classList.add('hidden');
+        return;
+      }
+      savedAccountsBox.classList.remove('hidden');
+      savedAccountsList.innerHTML = list.map((acc) => `
+        <button
+          type="button"
+          data-quick-account="${acc.id}"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#e5e5e5] dark:border-[#262626] text-xs font-semibold hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+        >
+          <span class="w-4 h-4 rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden inline-flex items-center justify-center text-[9px] font-bold">
+            ${acc.avatar ? `<img src="${acc.avatar}" class="w-full h-full object-cover" />` : escapeHtml(getInitials(acc.name))}
+          </span>
+          <span>${escapeHtml(acc.name || acc.identifier)}</span>
+        </button>
+      `).join('');
+    }
+
+    savedAccountsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-quick-account]');
+      if (!btn) return;
+      const acc = state.accounts[btn.dataset.quickAccount];
+      if (!acc) return;
+      switchAuthTab('login');
+      document.getElementById('loginIdentifier').value = acc.identifier;
+      document.getElementById('loginPassword').focus();
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawIdentifier = document.getElementById('loginIdentifier').value;
+      const identifier = rawIdentifier.trim().toLowerCase();
+      const normalizedName = normalizeUsername(rawIdentifier);
+      const password = document.getElementById('loginPassword').value;
+      if (!identifier || !password) {
+        loginError.textContent = 'Completa nombre/usuario/correo y contraseña.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      const found = Object.values(state.accounts).find(
+        (a) => a.identifier === identifier || normalizeUsername(a.name) === normalizedName
+      );
+      if (!found) {
+        loginError.textContent = 'No existe una cuenta con ese nombre, usuario o correo.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      const hash = await hashPassword(password, found.salt);
+      if (hash !== found.passwordHash) {
+        loginError.textContent = 'Contraseña incorrecta.';
+        loginError.classList.remove('hidden');
+        return;
+      }
+      loginError.classList.add('hidden');
+      state.activeAccountId = found.id;
+      state.selectedDay = getTodayDayId();
+      state.weekOffset = 0;
+      persistAllLayers();
+      enterApp();
+      showToast(`Hola, ${found.name}`);
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('registerName').value.trim().replace(/\s+/g, ' ');
+      const age = Number(document.getElementById('registerAge').value);
+      const identifier = document.getElementById('registerIdentifier').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+
+      if (!name || !age || age < 1 || age > 120 || !identifier || !password) {
+        registerError.textContent = 'Completa nombre, edad válida, usuario/correo y contraseña.';
+        registerError.classList.remove('hidden');
+        return;
+      }
+      if (isUsernameTaken(name)) {
+        registerError.textContent = 'Ese nombre ya está en uso por otra cuenta. Elige uno diferente.';
+        registerError.classList.remove('hidden');
+        return;
+      }
+      const exists = Object.values(state.accounts).some((a) => a.identifier === identifier);
+      if (exists) {
+        registerError.textContent = 'Ya existe una cuenta con ese usuario o correo.';
+        registerError.classList.remove('hidden');
+        return;
+      }
+
+      const id = generateId('acc');
+      const salt = generateId('salt');
+      const passwordHash = await hashPassword(password, salt);
+      const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+      state.accounts[id] = {
+        id,
+        identifier,
+        salt,
+        passwordHash,
+        name,
+        age,
+        avatar: state.registerAvatarData || '',
+        theme: currentTheme,
+        routines: createEmptyWeek(),
+        completedDays: {}
+      };
+      state.activeAccountId = id;
+      state.registerAvatarData = '';
+      registerForm.reset();
+      renderAvatarInto(registerAvatarPreview, '', 'Foto');
+      registerError.classList.add('hidden');
+      persistAllLayers();
+      enterApp();
+      showToast('Cuenta creada');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      persistAllSilent();
+      state.activeAccountId = null;
+      safeRemove(ACTIVE_ACCOUNT_KEY);
+      persistAllLayers();
+      showAuthScreen();
+    });
+
+    function showAuthScreen() {
+      appShell.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      renderSavedAccountsChips();
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function enterApp() {
+      const acc = getActiveAccount();
+      if (!acc) {
+        showAuthScreen();
+        return;
+      }
+      authScreen.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      applyThemeValue(acc.theme);
+      renderHeaderProfile();
+      renderAll();
+      restoreModalDraftIfAny();
+    }
+
+    function renderHeaderProfile() {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      renderAvatarInto(headerAvatar, acc.avatar, acc.name);
+      headerUserLabel.textContent = `${acc.name} · ${acc.age}a`;
+    }
+
+    // --- Modal Editar perfil ---
+    document.getElementById('openProfileBtn').addEventListener('click', () => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      state.profileAvatarData = acc.avatar || '';
+      profileNameInput.value = acc.name;
+      profileAgeInput.value = acc.age;
+      profileError.classList.add('hidden');
+      renderAvatarInto(profileAvatarPreview, state.profileAvatarData, acc.name);
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+    });
+
+    profileAvatarInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readImageAsDataUrl(file, (dataUrl) => {
+        state.profileAvatarData = dataUrl;
+        renderAvatarInto(profileAvatarPreview, dataUrl, profileNameInput.value || 'Perfil');
+      });
+    });
+
+    document.getElementById('removeProfileAvatarBtn').addEventListener('click', () => {
+      state.profileAvatarData = '';
+      renderAvatarInto(profileAvatarPreview, '', profileNameInput.value || 'Perfil');
+    });
+
+    function closeProfileModal() {
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    }
+
+    document.getElementById('closeProfileBtn').addEventListener('click', closeProfileModal);
+    document.getElementById('cancelProfileBtn').addEventListener('click', closeProfileModal);
+
+    profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const name = profileNameInput.value.trim().replace(/\s+/g, ' ');
+      const age = Number(profileAgeInput.value);
+      if (!name || !age || age < 1 || age > 120) {
+        profileError.textContent = 'Ingresa un nombre y una edad válida.';
+        profileError.classList.remove('hidden');
+        return;
+      }
+      if (isUsernameTaken(name, acc.id)) {
+        profileError.textContent = 'Ese nombre ya está en uso por otra cuenta. Elige uno diferente.';
+        profileError.classList.remove('hidden');
+        return;
+      }
+      acc.name = name;
+      acc.age = age;
+      acc.avatar = state.profileAvatarData || '';
+      persistAllLayers();
+      renderHeaderProfile();
+      closeProfileModal();
+      showToast('Perfil actualizado');
+    });
+
+    // --- Utilidades de tiempo ---
+    function timeToMinutes(t) {
+      if (!t || !t.includes(':')) return 0;
+      const [h, m] = t.split(':').map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function formatDuration(start, end) {
+      const diff = timeToMinutes(end) - timeToMinutes(start);
+      if (diff <= 0) return '0min';
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      if (h && m) return `${h}h ${m}min`;
+      if (h) return `${h}h`;
+      return `${m}min`;
+    }
+
+    function updateTimeValidation() {
+      const startMin = timeToMinutes(startTimeInput.value);
+      const endMin = timeToMinutes(endTimeInput.value);
+      const valid = endMin > startMin;
+      durationPreview.textContent = `Duración: ${formatDuration(startTimeInput.value, endTimeInput.value)}`;
+      if (!valid) {
+        timeValidationMsg.textContent = 'La hora de fin debe ser mayor que la de inicio.';
+        timeValidationMsg.classList.remove('hidden');
+      } else {
+        timeValidationMsg.classList.add('hidden');
+      }
+      return valid;
+    }
+
+    function getOverlappingIds(items) {
+      const overlaps = new Set();
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const aStart = timeToMinutes(items[i].startTime);
+          const aEnd = timeToMinutes(items[i].endTime);
+          const bStart = timeToMinutes(items[j].startTime);
+          const bEnd = timeToMinutes(items[j].endTime);
+          if (aStart < bEnd && bStart < aEnd) {
+            overlaps.add(items[i].id);
+            overlaps.add(items[j].id);
+          }
+        }
+      }
+      return overlaps;
+    }
+
+    function getIsoForDayInCurrentWeek(dayId) {
+      const idx = DAYS.findIndex((d) => d.id === dayId);
+      if (idx === -1) return null;
+      const date = new Date(BASE_MONDAY.getFullYear(), BASE_MONDAY.getMonth(), BASE_MONDAY.getDate() + idx);
+      return formatIsoDate(date);
+    }
+
+    function syncAutoCompletedForDay(dayId) {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const iso = getIsoForDayInCurrentWeek(dayId);
+      if (!iso) return;
+      const items = acc.routines[dayId] || [];
+      if (items.length > 0 && items.every((a) => a.completed)) {
+        acc.completedDays[iso] = true;
+        persistAllLayers();
+      }
+    }
+
+    // --- Renderizado ---
+    function renderDays() {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const todayId = getTodayDayId();
+      daysNav.innerHTML = DAYS.map((d) => {
+        const count = (acc.routines[d.id] || []).length;
+        const active = d.id === state.selectedDay;
+        const isToday = d.id === todayId;
+        return `
+          <button
+            type="button"
+            data-day="${d.id}"
+            class="flex-1 min-w-[84px] px-3 py-2.5 rounded-xl border text-left cursor-pointer ${
+              active
+                ? 'bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] border-[#111111] dark:border-[#f5f5f5]'
+                : 'bg-white dark:bg-[#141414] text-[#111111] dark:text-[#f5f5f5] border-[#e5e5e5] dark:border-[#262626] hover:bg-neutral-100 dark:hover:bg-neutral-800'
+            }"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold">${d.short}</span>
+              ${isToday ? `<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded ${active ? 'bg-white/20 text-white dark:bg-black/15 dark:text-[#111111]' : 'bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'}">Hoy</span>` : ''}
+            </div>
+            <div class="text-[11px] mt-1 ${active ? 'opacity-80' : 'text-neutral-500 dark:text-neutral-400'}">
+              ${count} ${count === 1 ? 'act.' : 'acts.'}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActivities() {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const dayObj = DAYS.find((d) => d.id === state.selectedDay) || DAYS[0];
+      currentDayTitle.textContent = dayObj.label;
+      todayBadge.classList.toggle('hidden', state.selectedDay !== getTodayDayId());
+
+      const items = [...(acc.routines[state.selectedDay] || [])].sort(
+        (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+      );
+      const overlaps = getOverlappingIds(items);
+
+      const total = items.length;
+      const done = items.filter((a) => a.completed).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      currentDayStats.textContent = `${total} ${total === 1 ? 'actividad' : 'actividades'} · ${done} completadas`;
+      progressPercent.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+
+      let weekTotal = 0;
+      let weekDone = 0;
+      DAYS.forEach((d) => {
+        const list = acc.routines[d.id] || [];
+        weekTotal += list.length;
+        weekDone += list.filter((a) => a.completed).length;
+      });
+      weeklySummary.textContent = `Semana: ${weekDone}/${weekTotal} actividades completadas`;
+
+      if (total === 0) {
+        activitiesList.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-[#d4d4d4] dark:border-[#333333] py-10 px-4 text-center space-y-2">
+            <p class="text-sm font-semibold text-neutral-700 dark:text-neutral-300">No hay actividades en ${dayObj.label}</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Pulsa "Añadir" arriba para crear tu primera actividad.</p>
+          </div>
+        `;
+        return;
+      }
+
+      activitiesList.innerHTML = items.map((item) => {
+        const isArmed = item.completed && state.uncheckArm.id === item.id;
+        const hasOverlap = overlaps.has(item.id);
+        return `
+          <article
+            data-action="toggle-complete"
+            data-id="${item.id}"
+            class="group relative rounded-xl border border-[#e5e5e5] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0e0e0e] p-4 flex items-start gap-3.5 cursor-pointer select-none hover:border-neutral-400 dark:hover:border-neutral-600 ${
+              item.completed ? 'opacity-70' : ''
+            }"
+            style="border-left: 5px solid ${item.color};"
+          >
+            <div class="pt-0.5 shrink-0">
+              <span class="w-5 h-5 rounded-md border flex items-center justify-center ${
+                item.completed
+                  ? 'bg-[#111111] dark:bg-[#f5f5f5] border-[#111111] dark:border-[#f5f5f5] text-white dark:text-[#111111]'
+                  : 'border-neutral-400 dark:border-neutral-600'
+              }">
+                ${item.completed ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>' : ''}
+              </span>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-[#111111] dark:text-[#f5f5f5] ${item.completed ? 'line-through' : ''}">
+                  ${escapeHtml(item.title)}
+                </h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">
+                  ${item.startTime} – ${item.endTime} · ${formatDuration(item.startTime, item.endTime)}
+                </span>
+                ${hasOverlap ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full border border-[#111111] dark:border-[#f5f5f5] text-[#111111] dark:text-[#f5f5f5]">Cruce</span>' : ''}
+              </div>
+              ${item.description ? `<p class="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 break-words">${escapeHtml(item.description)}</p>` : ''}
+              ${isArmed ? '<p class="text-xs font-bold text-[#111111] dark:text-[#f5f5f5] pt-0.5">Toca otra vez para desmarcar</p>' : ''}
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-action="edit"
+                data-id="${item.id}"
+                class="p-2 rounded-lg border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                title="Editar"
+                aria-label="Editar actividad"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </button>
+              <button
+                type="button"
+                data-action="delete"
+                data-id="${item.id}"
+                class="p-2 rounded-lg border border-[#e5e5e5] dark:border-[#262626] bg-white dark:bg-[#141414] text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer"
+                title="Eliminar"
+                aria-label="Eliminar actividad"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCompletedWeek() {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const weekStart = new Date(
+        BASE_MONDAY.getFullYear(),
+        BASE_MONDAY.getMonth(),
+        BASE_MONDAY.getDate() + state.weekOffset * 7
+      );
+      const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+
+      completedWeekRange.textContent = `Semana ${formatShortDate(weekStart)} – ${formatShortDate(weekEnd)} (hasta 31/12/27)`;
+      prevWeekBtn.disabled = state.weekOffset <= 0;
+      nextWeekBtn.disabled = state.weekOffset >= MAX_WEEK_OFFSET;
+
+      const todayIso = formatIsoDate(TODAY_DATE);
+      completedDaysGrid.innerHTML = DAYS.map((d, i) => {
+        const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+        const iso = formatIsoDate(date);
+        const isDone = Boolean(acc.completedDays[iso]);
+        const isToday = iso === todayIso;
+        return `
+          <button
+            type="button"
+            data-iso="${iso}"
+            class="p-3 rounded-xl border text-left cursor-pointer ${
+              isDone
+                ? 'bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] border-[#111111] dark:border-[#f5f5f5]'
+                : 'bg-[#fafafa] dark:bg-[#0e0e0e] text-[#111111] dark:text-[#f5f5f5] border-[#e5e5e5] dark:border-[#262626] hover:bg-neutral-100 dark:hover:bg-neutral-800'
+            }"
+          >
+            <div class="flex items-center justify-between text-[11px] font-bold">
+              <span>${d.short}</span>
+              ${isToday ? '<span class="text-[9px] uppercase opacity-75">Hoy</span>' : ''}
+            </div>
+            <div class="text-xs font-semibold mt-1">${formatShortDate(date)}</div>
+            <div class="text-[10px] mt-1.5 opacity-75">${isDone ? 'Cumplido' : 'Pendiente'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderColorPalette() {
+      colorPalette.innerHTML = COLORS.map((c) => {
+        const selected = c.value === state.selectedColor;
+        return `
+          <button
+            type="button"
+            data-color="${c.value}"
+            title="${c.name}"
+            aria-label="${c.name}"
+            class="w-full aspect-square rounded-lg cursor-pointer ${
+              selected ? 'ring-2 ring-offset-2 ring-[#111111] dark:ring-[#f5f5f5] dark:ring-offset-[#141414]' : 'border border-black/15 dark:border-white/15'
+            }"
+            style="background-color: ${c.value};"
+          ></button>
+        `;
+      }).join('');
+      const current = COLORS.find((c) => c.value === state.selectedColor) || COLORS[0];
+      selectedColorLabel.textContent = current.name;
+    }
+
+    function renderRepeatDays() {
+      repeatDaysContainer.innerHTML = DAYS.filter((d) => d.id !== state.selectedDay).map((d) => {
+        const active = state.repeatDays.has(d.id);
+        return `
+          <button
+            type="button"
+            data-repeat-day="${d.id}"
+            class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${
+              active
+                ? 'bg-[#111111] dark:bg-[#f5f5f5] text-white dark:text-[#111111] border-[#111111] dark:border-[#f5f5f5]'
+                : 'border-[#e5e5e5] dark:border-[#262626] text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+            }"
+          >
+            ${d.short}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- Eventos de navegación y Días cumplidos ---
+    daysNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-day]');
+      if (!btn) return;
+      state.selectedDay = btn.dataset.day;
+      state.uncheckArm.id = null;
+      renderDays();
+      renderActivities();
+    });
+
+    completedDaysGrid.addEventListener('click', (e) => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const btn = e.target.closest('button[data-iso]');
+      if (!btn) return;
+      const iso = btn.dataset.iso;
+      if (acc.completedDays[iso]) delete acc.completedDays[iso];
+      else acc.completedDays[iso] = true;
+      persistAllLayers();
+      renderCompletedWeek();
+    });
+
+    prevWeekBtn.addEventListener('click', () => {
+      if (state.weekOffset > 0) {
+        state.weekOffset -= 1;
+        renderCompletedWeek();
+      }
+    });
+
+    nextWeekBtn.addEventListener('click', () => {
+      if (state.weekOffset < MAX_WEEK_OFFSET) {
+        state.weekOffset += 1;
+        renderCompletedWeek();
+      }
+    });
+
+    // --- Delegación de eventos en tarjetas de actividades ---
+    activitiesList.addEventListener('click', (e) => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+
+      const actionBtn = e.target.closest('button[data-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+        if (action === 'edit') {
+          openEditModal(id);
+        } else if (action === 'delete') {
+          openConfirm(
+            'Eliminar actividad',
+            '¿Seguro que quieres eliminar esta actividad?',
+            () => {
+              acc.routines[state.selectedDay] = (acc.routines[state.selectedDay] || []).filter((a) => a.id !== id);
+              persistAllLayers();
+              renderAll();
+              showToast('Actividad eliminada');
+            }
+          );
+        }
+        return;
+      }
+
+      const card = e.target.closest('article[data-action="toggle-complete"]');
+      if (!card) return;
+      const id = card.dataset.id;
+      const list = acc.routines[state.selectedDay] || [];
+      const item = list.find((a) => a.id === id);
+      if (!item) return;
+
+      if (!item.completed) {
+        item.completed = true;
+        state.uncheckArm.id = null;
+        persistAllLayers();
+        syncAutoCompletedForDay(state.selectedDay);
+        renderAll();
+        return;
+      }
+
+      if (state.uncheckArm.id === id) {
+        clearTimeout(state.uncheckArm.timer);
+        state.uncheckArm = { id: null, timer: null };
+        item.completed = false;
+        persistAllLayers();
+        renderAll();
+      } else {
+        clearTimeout(state.uncheckArm.timer);
+        state.uncheckArm.id = id;
+        renderActivities();
+        state.uncheckArm.timer = setTimeout(() => {
+          state.uncheckArm = { id: null, timer: null };
+          renderActivities();
+        }, 550);
+      }
+    });
+
+    // --- Acciones rápidas del día ---
+    document.getElementById('resetCompletedBtn').addEventListener('click', () => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const list = acc.routines[state.selectedDay] || [];
+      if (!list.some((a) => a.completed)) return;
+      list.forEach((a) => { a.completed = false; });
+      state.uncheckArm.id = null;
+      persistAllLayers();
+      renderAll();
+      showToast('Marcas reiniciadas');
+    });
+
+    document.getElementById('clearDayBtn').addEventListener('click', () => {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const list = acc.routines[state.selectedDay] || [];
+      if (list.length === 0) return;
+      const dayLabel = DAYS.find((d) => d.id === state.selectedDay)?.label || 'este día';
+      openConfirm(
+        'Limpiar día',
+        `¿Eliminar todas las actividades de ${dayLabel}?`,
+        () => {
+          acc.routines[state.selectedDay] = [];
+          state.uncheckArm.id = null;
+          persistAllLayers();
+          renderAll();
+          showToast('Día limpiado');
+        }
+      );
+    });
+
+    // --- Modal de actividad y borrador por cuenta ---
+    function getDraftKey() {
+      return DRAFT_PREFIX + (state.activeAccountId || 'anon');
+    }
+
+    function saveModalDraft() {
+      if (!state.activeAccountId) return;
+      const isOpen = !activityModal.classList.contains('hidden');
+      if (!isOpen) {
+        safeRemove(getDraftKey());
+        return;
+      }
+      safeSet(
+        getDraftKey(),
+        JSON.stringify({
+          selectedDay: state.selectedDay,
+          activityId: activityIdInput.value || '',
+          title: titleInput.value || '',
+          description: descInput.value || '',
+          startTime: startTimeInput.value || '09:00',
+          endTime: endTimeInput.value || '10:00',
+          color: state.selectedColor,
+          repeatDays: [...state.repeatDays]
+        })
+      );
+    }
+
+    function restoreModalDraftIfAny() {
+      if (!state.activeAccountId) return;
+      const raw = safeGet(getDraftKey());
+      if (!raw) return;
+      try {
+        const draft = JSON.parse(raw);
+        if (!draft || typeof draft !== 'object') return;
+        const hasContent = (draft.title && draft.title.trim()) || (draft.description && draft.description.trim()) || draft.activityId;
+        if (!hasContent) {
+          safeRemove(getDraftKey());
+          return;
+        }
+        if (DAYS.some((d) => d.id === draft.selectedDay)) state.selectedDay = draft.selectedDay;
+        activityIdInput.value = draft.activityId || '';
+        modalTitle.textContent = draft.activityId ? 'Editar actividad' : 'Nueva actividad';
+        titleInput.value = draft.title || '';
+        descInput.value = draft.description || '';
+        startTimeInput.value = draft.startTime || '09:00';
+        endTimeInput.value = draft.endTime || '10:00';
+        state.selectedColor = draft.color || COLORS[0].value;
+        state.repeatDays = new Set(Array.isArray(draft.repeatDays) ? draft.repeatDays : []);
+        titleError.classList.add('hidden');
+        updateTimeValidation();
+        renderColorPalette();
+        renderRepeatDays();
+        activityModal.classList.remove('hidden');
+        activityModal.classList.add('flex');
+      } catch (e) {
+        safeRemove(getDraftKey());
+      }
+    }
+
+    function openModal() {
+      activityIdInput.value = '';
+      const dayLabel = DAYS.find((d) => d.id === state.selectedDay)?.label || '';
+      modalTitle.textContent = `Nueva actividad · ${dayLabel}`;
+      titleInput.value = '';
+      descInput.value = '';
+      startTimeInput.value = '09:00';
+      endTimeInput.value = '10:00';
+      state.selectedColor = COLORS[0].value;
+      state.repeatDays = new Set();
+      titleError.classList.add('hidden');
+      updateTimeValidation();
+      renderColorPalette();
+      renderRepeatDays();
+      activityModal.classList.remove('hidden');
+      activityModal.classList.add('flex');
+      saveModalDraft();
+    }
+
+    function openEditModal(id) {
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const item = (acc.routines[state.selectedDay] || []).find((a) => a.id === id);
+      if (!item) return;
+      activityIdInput.value = item.id;
+      modalTitle.textContent = 'Editar actividad';
+      titleInput.value = (item.title || '').trim();
+      descInput.value = (item.description || '').trim();
+      startTimeInput.value = item.startTime;
+      endTimeInput.value = item.endTime;
+      state.selectedColor = item.color || COLORS[0].value;
+      state.repeatDays = new Set();
+      titleError.classList.add('hidden');
+      updateTimeValidation();
+      renderColorPalette();
+      renderRepeatDays();
+      activityModal.classList.remove('hidden');
+      activityModal.classList.add('flex');
+      saveModalDraft();
+    }
+
+    function closeModal() {
+      activityModal.classList.add('hidden');
+      activityModal.classList.remove('flex');
+      safeRemove(getDraftKey());
+    }
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openModal);
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+
+    titleInput.addEventListener('input', () => {
+      if (titleInput.value.trim()) titleError.classList.add('hidden');
+      saveModalDraft();
+    });
+    descInput.addEventListener('input', saveModalDraft);
+    startTimeInput.addEventListener('input', () => { updateTimeValidation(); saveModalDraft(); });
+    endTimeInput.addEventListener('input', () => { updateTimeValidation(); saveModalDraft(); });
+
+    colorPalette.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-color]');
+      if (!btn) return;
+      state.selectedColor = btn.dataset.color;
+      renderColorPalette();
+      saveModalDraft();
+    });
+
+    repeatDaysContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-repeat-day]');
+      if (!btn) return;
+      const dayId = btn.dataset.repeatDay;
+      if (state.repeatDays.has(dayId)) state.repeatDays.delete(dayId);
+      else state.repeatDays.add(dayId);
+      renderRepeatDays();
+      saveModalDraft();
+    });
+
+    activityForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const acc = getActiveAccount();
+      if (!acc) return;
+      const title = titleInput.value.trim();
+      if (!title) {
+        titleError.classList.remove('hidden');
+        return;
+      }
+      if (!updateTimeValidation()) return;
+
+      const description = descInput.value.trim();
+      const startTime = startTimeInput.value;
+      const endTime = endTimeInput.value;
+      const color = state.selectedColor;
+      const editingId = activityIdInput.value;
+
+      const list = acc.routines[state.selectedDay] || [];
+      if (editingId) {
+        const existing = list.find((a) => a.id === editingId);
+        if (existing) {
+          existing.title = title;
+          existing.description = description;
+          existing.startTime = startTime;
+          existing.endTime = endTime;
+          existing.color = color;
+        }
+      } else {
+        list.push({
+          id: generateId('act'),
+          title,
+          description,
+          startTime,
+          endTime,
+          color,
+          completed: false
+        });
+      }
+      acc.routines[state.selectedDay] = list;
+
+      state.repeatDays.forEach((dayId) => {
+        const targetList = acc.routines[dayId] || [];
+        targetList.push({
+          id: generateId('act'),
+          title,
+          description,
+          startTime,
+          endTime,
+          color,
+          completed: false
+        });
+        acc.routines[dayId] = targetList;
+      });
+
+      persistAllLayers();
+      syncAutoCompletedForDay(state.selectedDay);
+      closeModal();
+      renderAll();
+      showToast(editingId ? 'Actividad actualizada' : 'Actividad guardada');
+    });
+
+    // --- Modal de confirmación ---
+    function openConfirm(title, text, onAccept) {
+      confirmModalTitle.textContent = title;
+      confirmModalText.textContent = text;
+      state.pendingConfirmAction = onAccept;
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      state.pendingConfirmAction = null;
+    }
+
+    document.getElementById('cancelConfirmBtn').addEventListener('click', closeConfirm);
+    acceptConfirmBtn.addEventListener('click', () => {
+      const fn = state.pendingConfirmAction;
+      closeConfirm();
+      if (typeof fn === 'function') fn();
+    });
+
+    // --- Guardado de emergencia al salir ---
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistAllSilent();
+    });
+    window.addEventListener('pagehide', persistAllSilent);
+    window.addEventListener('beforeunload', persistAllSilent);
+
+    function renderAll() {
+      renderDays();
+      renderActivities();
+      renderCompletedWeek();
+    }
+
+    // --- Inicialización y fusión con IndexedDB ---
+    applyThemeValue(getActiveAccount()?.theme || null);
+    persistAllLayers();
+    if (getActiveAccount()) {
+      enterApp();
+    } else {
+      showAuthScreen();
+    }
+
+    (async function hydrateFromIndexedDb() {
+      const idbSnap = await readIndexedDbSnapshot();
+      if (!idbSnap || !idbSnap.accounts) return;
+      const idbAccounts = normalizeAccountsMap(idbSnap.accounts);
+      const currentCount = Object.keys(state.accounts).length;
+      const idbCount = Object.keys(idbAccounts).length;
+      const idbTime = Date.parse(idbSnap.updatedAt || 0) || 0;
+      const localTime = Date.parse(safeGet(BACKUP_KEY) ? (JSON.parse(safeGet(BACKUP_KEY)).updatedAt || 0) : 0) || 0;
+
+      if (idbCount > currentCount || idbTime > localTime) {
+        state.accounts = { ...idbAccounts, ...state.accounts };
+        if (idbTime > localTime) state.accounts = idbAccounts;
+        if (!state.activeAccountId && idbSnap.activeAccountId && state.accounts[idbSnap.activeAccountId]) {
+          state.activeAccountId = idbSnap.activeAccountId;
+        }
+        persistAllLayers();
+        if (getActiveAccount()) enterApp();
+        else showAuthScreen();
+      }
+    })();
+  </script>
+</body>
+</html>
